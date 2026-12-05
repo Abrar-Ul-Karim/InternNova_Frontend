@@ -1,16 +1,17 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { 
-  X, 
-  FileText, 
-  UserCheck, 
-  Send, 
-  ExternalLink, 
-  AlertCircle, 
-  CheckCircle2, 
-  Loader2 
+import {
+  X,
+  FileText,
+  UserCheck,
+  Send,
+  ExternalLink,
+  AlertCircle,
+  CheckCircle2,
+  Loader2
 } from 'lucide-react';
 import api from '@/lib/api';
 
@@ -32,76 +33,67 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [selectedResumeId, setSelectedResumeId] = useState<string>('');
   const [type, setType] = useState<'direct' | 'referral'>('direct');
-  
-  // Alumni Email for backend referral lookup and verification
   const [alumniGoogleEmail, setAlumniGoogleEmail] = useState('');
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
 
   const router = useRouter();
 
-  // Fetch Real Student Resumes from Backend Database
   useEffect(() => {
     const fetchResumes = async () => {
       try {
-        let currentUserId = null;
-        try {
-          const profileRes = await api.get('/users/me');
-          currentUserId = profileRes.data.id;
-        } catch {
-          // ignore non-2xx profile responses
-        }
+        const profileRes = await api.get('/users/me');
+        const currentUserId = profileRes.data.id;
 
-        let data: any = null;
-        try {
-          const res = await api.get('/resume');
-          data = res.data;
-        } catch {
-          data = null;
-        }
+        const res = await api.get('/resume');
+        const data = res.data;
 
-        if (data !== null) {
-          if (Array.isArray(data)) {
-            const myResumes = data.filter((r: any) => {
-              const rStudentId = r.studentId || r.student?.id;
-              return currentUserId ? rStudentId === currentUserId : true;
-            });
+        if (Array.isArray(data)) {
+          const myResumes = data.filter((r: any) => {
+            const rStudentId = r.studentId || r.student?.id;
+            return currentUserId ? Number(rStudentId) === Number(currentUserId) : true;
+          });
 
-            const validResumes = myResumes.length > 0 ? myResumes : data;
+          const validResumes = myResumes.length > 0 ? myResumes : data;
 
-            if (validResumes.length > 0) {
-              const formattedResumes = validResumes.map((r: any) => ({
-                ...r,
-                url: r.url || (r.fileUrl ? `${api.defaults.baseURL}/${r.fileUrl}` : '#')
-              }));
-              setResumes(formattedResumes);
-              setSelectedResumeId(String(formattedResumes[0].id));
-            }
+          if (validResumes.length > 0) {
+            const formattedResumes = validResumes.map((r: any) => ({
+              ...r,
+              url: r.url || (r.fileUrl ? `${api.defaults.baseURL}/${r.fileUrl}` : '#')
+            }));
+
+            setResumes(formattedResumes);
+            setSelectedResumeId(String(formattedResumes[0].id));
           }
         }
-      } catch (err) {
+      } catch (err: any) {
+        if (err.response?.status === 401) {
+          router.replace(
+            `/auth/login?redirect=${encodeURIComponent(`/internships/${internship.id}`)}`
+          );
+          return;
+        }
+
         console.error('Failed to fetch resumes for application:', err);
+        setError('Failed to load resumes. Please try again.');
         setResumes([]);
       }
     };
 
     fetchResumes();
-  }, []);
+  }, [internship.id, router]);
 
   const selectedResume = resumes.find((r) => String(r.id) === selectedResumeId);
 
   const handleSubmit = async () => {
-    // 1. Resume Check
     if (!selectedResumeId) {
       setError('Please select a resume before submitting.');
       return;
     }
 
-    // 2. Referral Alumni Email Check
     if (type === 'referral' && !alumniGoogleEmail.trim()) {
-      setError('Referral application-এ Alumni-এর Google email দিতে হবে!');
+      setError('Please enter the alumni Google email for referral application.');
       return;
     }
 
@@ -115,7 +107,7 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
         type,
         ...(type === 'referral'
           ? {
-              alumniEmail: alumniGoogleEmail.trim(), // Passing email to backend
+              alumniEmail: alumniGoogleEmail.trim(),
             }
           : {}),
       };
@@ -124,16 +116,24 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
         await api.post('/application', payload);
       } catch (err: any) {
         if (err.response) {
+          if (err.response.status === 401) {
+            router.replace(
+              `/auth/login?redirect=${encodeURIComponent(`/internships/${internship.id}`)}`
+            );
+            return;
+          }
+
           setError(err.response.data?.message || 'Failed to submit application.');
           setLoading(false);
           return;
         }
+
         throw err;
       }
 
       setSuccess(true);
       onSuccess(internship.id);
-      
+
       setTimeout(() => {
         onClose();
         router.refresh();
@@ -148,8 +148,7 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
   return (
     <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl border border-slate-100 relative overflow-hidden transition-all">
-        
-        {/* Close Button */}
+
         <button
           onClick={onClose}
           disabled={loading}
@@ -158,7 +157,6 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
           <X className="w-4 h-4" />
         </button>
 
-        {/* Modal Header */}
         <div className="pr-6 space-y-1">
           <h2 className="text-lg font-bold text-slate-900 leading-snug">
             Apply for {internship.title}
@@ -171,7 +169,6 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
           </p>
         </div>
 
-        {/* Success View */}
         {success ? (
           <div className="py-12 flex flex-col items-center justify-center text-center space-y-3">
             <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center">
@@ -185,7 +182,6 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
         ) : (
           <div className="mt-5 space-y-5">
 
-            {/* 1. Resume Selection */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -206,7 +202,7 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
 
               {resumes.length === 0 ? (
                 <p className="text-xs text-rose-500 bg-rose-50 p-3 rounded-xl border border-rose-100 font-medium">
-                  No resume found from database. Please upload a CV first from your profile.
+                  {error || 'No resume found from database. Please upload a CV first from your profile.'}
                 </p>
               ) : (
                 <select
@@ -223,7 +219,6 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
               )}
             </div>
 
-            {/* 2. Application Type */}
             <div className="space-y-2">
               <label className="text-xs font-bold text-slate-700 block">
                 2. Application Type <span className="text-rose-500">*</span>
@@ -267,7 +262,6 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
               </div>
             </div>
 
-            {/* 3. Alumni Google Email Verification Field */}
             {type === 'referral' && (
               <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-3">
                 <p className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
@@ -294,7 +288,6 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
               </div>
             )}
 
-            {/* Error Message */}
             {error && (
               <div className="flex items-center gap-2 text-xs text-rose-600 bg-rose-50 border border-rose-100 p-3 rounded-xl">
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -302,7 +295,6 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
               </div>
             )}
 
-            {/* Action Buttons */}
             <div className="flex items-center gap-3 pt-2">
               <button
                 type="button"
@@ -337,3 +329,4 @@ export default function ApplyModal({ internship, onClose, onSuccess }: Props) {
     </div>
   );
 }
+

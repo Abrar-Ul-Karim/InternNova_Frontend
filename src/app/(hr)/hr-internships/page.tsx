@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -32,7 +33,19 @@ export default function InternshipsPage() {
           withCredentials: true,
         });
 
-        setInternships(response.data);
+        const data = response.data;
+
+        setInternships(
+          Array.isArray(data)
+            ? data
+            : Array.isArray(data?.data)
+              ? data.data
+              : Array.isArray(data?.items)
+                ? data.items
+                : Array.isArray(data?.internships)
+                  ? data.internships
+                  : [],
+        );
       } catch (error: any) {
         console.error("Error fetching internships:", error);
         if (error.response?.status === 401) {
@@ -145,4 +158,3 @@ export default function InternshipsPage() {
     </div>
   );
 }
-

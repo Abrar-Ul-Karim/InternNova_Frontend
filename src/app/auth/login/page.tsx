@@ -22,6 +22,9 @@ export default function LoginPage() {
   const [resetMsg, setResetMsg] = useState<string | null>(null);
   const [resetErr, setResetErr] = useState<string | null>(null);
 
+
+
+
   // Real Backend Login Handler
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,28 +32,50 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      // withCredentials is enabled on the api instance (needed for HTTP-only cookies from backend)
+      // withCredentials is enabled on the api instance
       const { data } = await api.post('/auth/login', { email, password });
 
-      // Check exact user role returned from backend database response
+      // Check exact user role returned from backend
       const userRole = data.user?.role;
 
-      if (userRole === 'HR') {
+      // Check whether user came from another page
+      const redirectPath = new URLSearchParams(window.location.search).get('redirect');
+
+      // Allow only safe internal redirects
+      const safeRedirect =
+        redirectPath &&
+          redirectPath.startsWith('/') &&
+          !redirectPath.startsWith('//') &&
+          !redirectPath.includes('\\')
+          ? redirectPath
+          : null;
+
+      if (safeRedirect) {
+        router.push(safeRedirect);
+      } else if (userRole === 'HR') {
         router.push('/hr-dashboard');
       } else if (userRole === 'ALUMNI') {
         router.push('/alumni-dashboard');
       } else if (userRole === 'ADMIN') {
         router.push('/admin-dashboard');
       } else {
-        router.push('/dashboard'); // Student Dashboard default
+        router.push('/dashboard');
       }
+
       router.refresh();
     } catch (err: any) {
-      setError(err.response?.data?.message || (err.response ? 'Invalid email or password.' : err.message) || 'Connection error. Please check backend connection.');
+      setError(
+        err.response?.data?.message ||
+        (err.response ? 'Invalid email or password.' : err.message) ||
+        'Connection error. Please check backend connection.'
+      );
     } finally {
       setLoading(false);
     }
   };
+
+
+
 
   // Reset Password Handler
   const handleResetPassword = async (e: React.FormEvent) => {
@@ -102,7 +127,7 @@ export default function LoginPage() {
       {/* Form Container */}
       <div className="flex-grow flex items-center justify-center p-4 md:p-8">
         <div className="w-full max-w-5xl bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200/80 grid grid-cols-1 md:grid-cols-2">
-          
+
           {/* Form Left Side */}
           <div className="p-8 md:p-12 flex flex-col justify-between">
             <div>
@@ -128,8 +153,8 @@ export default function LoginPage() {
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email Address</label>
-                  <input 
-                    type="email" 
+                  <input
+                    type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -141,8 +166,8 @@ export default function LoginPage() {
                 <div>
                   <div className="flex justify-between items-center mb-1">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">Password</label>
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       onClick={() => { setShowForgot(true); setResetErr(null); setResetMsg(null); }}
                       className="text-xs font-bold text-blue-600 hover:underline cursor-pointer"
                     >
@@ -150,22 +175,22 @@ export default function LoginPage() {
                     </button>
                   </div>
                   <div className="relative">
-                  <input 
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    placeholder="••••••••" 
-                    className="w-full px-4 py-3 pr-11 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-200 focus:bg-white text-slate-800 font-medium transition-all"
-                  />
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      placeholder="••••••••"
+                      className="w-full px-4 py-3 pr-11 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-200 focus:bg-white text-slate-800 font-medium transition-all"
+                    />
                     <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} className="absolute inset-y-0 right-3 flex items-center text-slate-400 transition-colors hover:text-blue-700 focus:outline-none focus-visible:text-blue-700">
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
                 </div>
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={loading}
                   className="w-full py-3 bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-md transition-all mt-2 cursor-pointer flex items-center justify-center gap-2"
                 >
@@ -213,8 +238,8 @@ export default function LoginPage() {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-base font-extrabold text-slate-900">Reset Password</h3>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={closeForgotModal}
                 className="text-slate-400 hover:text-slate-600 text-sm font-bold p-1 rounded-lg hover:bg-slate-100 transition-colors"
               >
@@ -238,8 +263,8 @@ export default function LoginPage() {
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Email Address</label>
-                <input 
-                  type="email" 
+                <input
+                  type="email"
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
                   required
@@ -249,8 +274,8 @@ export default function LoginPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">New Password</label>
-                <input 
-                  type="password" 
+                <input
+                  type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   required
@@ -259,15 +284,15 @@ export default function LoginPage() {
                 />
               </div>
               <div className="flex gap-3 pt-2">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={closeForgotModal}
                   className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all cursor-pointer"
                 >
                   Cancel
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={resetLoading}
                   className="flex-1 py-2.5 bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white text-xs font-bold rounded-xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
