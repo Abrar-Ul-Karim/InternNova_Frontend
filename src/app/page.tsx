@@ -3,11 +3,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Manrope } from 'next/font/google';
 import { ArrowUpRight, GraduationCap, MapPin, Menu, Search, X } from 'lucide-react';
 import api from '@/lib/api';
 
-const heading = Manrope({ subsets: ['latin'], weight: ['600', '700', '800'] });
 
 
 const ROUTES = {
@@ -252,7 +250,7 @@ function SectionHead({ kicker, title, text, right }: { kicker: string; title: st
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p className={eyebrow}>{kicker}</p>
-        <h2 className={`${heading.className} mt-3 text-3xl font-bold tracking-tight text-[#171717] md:text-4xl`}>{title}</h2>
+        <h2 className={`mt-3 text-3xl font-bold tracking-tight text-[#171717] md:text-4xl`}>{title}</h2>
         {text && <p className="mt-3 max-w-xl text-[#737373]">{text}</p>}
       </div>
       {right}
@@ -385,7 +383,7 @@ function Hero({ stats, categories }: { stats: ReturnType<typeof useFetch<Stats>>
     <section className="bg-[#F7FAF7]">
       <div className="mx-auto max-w-6xl px-5 pb-10 pt-16 text-center md:pt-24">
         <p className={eyebrow + ' inline-block rounded-md bg-[#EAF3EC] px-3 py-1.5'}>Your ambition. Your next chapter.</p>
-        <h1 className={`${heading.className} mx-auto mt-6 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight text-[#14532D] md:text-6xl`}>
+        <h1 className={` mx-auto mt-6 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight text-[#14532D] md:text-6xl`}>
           Find the right opportunity to grow your career.
         </h1>
         <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#737373] md:text-lg">
@@ -426,7 +424,7 @@ function Hero({ stats, categories }: { stats: ReturnType<typeof useFetch<Stats>>
           <dl className="grid grid-cols-2 gap-y-8 border-t border-[#E5E7EB] pt-10 md:grid-cols-4">
             {items.map((it, i) => (
               <div key={it.label} className={`text-center ${i > 0 ? 'md:border-l md:border-[#E5E7EB]' : ''} ${i % 2 === 1 ? 'border-l border-[#E5E7EB] md:border-l' : ''}`}>
-                <dd className={`${heading.className} text-3xl font-bold tabular-nums text-[#171717] md:text-4xl`}>{stats.loading ? '–' : <CountUp value={it.value ?? 0} />}</dd>
+                <dd className={`text-3xl font-bold tabular-nums text-[#171717] md:text-4xl`}>{stats.loading ? '–' : <CountUp value={it.value ?? 0} />}</dd>
                 <dt className="mt-1 text-xs text-[#737373] md:text-sm">{it.label}</dt>
               </div>
             ))}
@@ -449,11 +447,11 @@ function InternshipCard({ item }: { item: Internship }) {
           {item.company?.logoUrl && (
             <img src={item.company.logoUrl} alt="" loading="lazy" className="h-7 w-7 rounded-md border border-[#E5E7EB] object-contain" />
           )}
-          <p className={`${heading.className} truncate text-lg font-extrabold text-[#14532D]`}>{item.company?.name || 'Company'}</p>
+          <p className={` truncate text-lg font-extrabold text-[#14532D]`}>{item.company?.name || 'Company'}</p>
         </div>
         {item.type && <span className="shrink-0 rounded-md bg-[#EAF3EC] px-2 py-1 text-[11px] font-semibold text-[#14532D]">{item.type}</span>}
       </div>
-      <h3 className={`${heading.className} mt-5 text-lg font-bold leading-snug text-[#171717]`}>{item.title}</h3>
+      <h3 className={` mt-5 text-lg font-bold leading-snug text-[#171717]`}>{item.title}</h3>
       {where && (
         <p className="mt-3 flex items-center gap-1.5 text-sm text-[#737373]">
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -578,7 +576,7 @@ function Companies({ list }: { list: Company[] }) {
               {c.logoUrl ? (
                 <img src={c.logoUrl} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md object-contain" />
               ) : (
-                <span className={`${heading.className} flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#EAF3EC] text-sm font-bold text-[#14532D]`}>{c.name.charAt(0).toUpperCase()}</span>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#EAF3EC] text-sm font-bold text-[#14532D]`}>{c.name.charAt(0).toUpperCase()}</span>
               )}
               <div className="min-w-0">
                 <p className="truncate font-semibold text-[#171717]">{c.name}</p>
@@ -629,7 +627,7 @@ function AlumniSection({ f }: { f: ReturnType<typeof useFetch<Alumnus[]>> }) {
                       <img src={a.profileImageUrl} alt="" loading="lazy" className="h-11 w-11 rounded-full border border-[#E5E7EB] object-cover" />
                     )}
                     <div className="min-w-0">
-                      <h3 className={`${heading.className} text-lg font-bold text-[#171717]`}>{a.name}</h3>
+                      <h3 className={`text-lg font-bold text-[#171717]`}>{a.name}</h3>
                       {a.jobTitle && <p className="truncate text-sm text-[#171717]">{a.jobTitle}</p>}
                       {a.company && <p className="truncate text-sm text-[#737373]">at {a.company}</p>}
                     </div>
@@ -661,7 +659,7 @@ function CallToAction() {
         <Reveal>
           <div className="rounded-2xl bg-[#14532D] px-6 py-16 text-center text-white md:px-12 md:py-20">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">Your future is worth exploring</p>
-            <h2 className={`${heading.className} mx-auto mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-tight md:text-5xl`}>Your next career opportunity starts here.</h2>
+            <h2 className={`mx-auto mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-tight md:text-5xl`}>Your next career opportunity starts here.</h2>
             <p className="mx-auto mt-4 max-w-md text-white/70">Join InternNova and take the first step toward building your professional future.</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link href={ROUTES.internships} className="inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#14532D] transition hover:bg-[#EAF3EC] active:scale-[0.98]">
