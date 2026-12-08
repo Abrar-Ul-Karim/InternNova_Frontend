@@ -2,12 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { 
-  FileText, 
-  Clock, 
-  Calendar, 
-  CheckCircle2, 
-  ChevronRight, 
+import {
+  FileText,
+  Clock,
+  Calendar,
+  CheckCircle2,
+  ChevronRight,
   Video,
   Loader2
 } from 'lucide-react';
@@ -16,21 +16,48 @@ import api from '@/lib/api';
 export default function DashboardPage() {
   const [applications, setApplications] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [studentName, setStudentName] = useState("Student");
+
+
+
 
   useEffect(() => {
-    api.get('/application/my')
-      .then((res) => res.data)
-      .then((data) => {
+    // Fetch logged-in student profile.
+    api.get("/users/me")
+      .then((res) => {
+        const user = res.data?.user || res.data?.data || res.data;
+
+        const fullName =
+          `${user?.firstName || ""} ${user?.lastName || ""}`.trim() ||
+          user?.name ||
+          user?.fullName;
+
+        if (fullName) {
+          setStudentName(fullName);
+        }
+      })
+      .catch((err) => {
+        console.error("Student profile fetch error:", err);
+      });
+
+    // Fetch student applications.
+    api.get("/application/my")
+      .then((res) => {
+        const data = res.data?.applications || res.data?.data || res.data;
+
         if (Array.isArray(data)) {
           setApplications(data);
         }
-        setLoading(false);
       })
       .catch((err) => {
-        console.error('Dashboard applications fetch error:', err);
+        console.error("Dashboard applications fetch error:", err);
+      })
+      .finally(() => {
         setLoading(false);
       });
   }, []);
+
+
 
   // Summary Card Calculation Logic (Fixed with .toUpperCase() to handle lowercase DB statuses)
   const totalApps = applications.length;
@@ -39,14 +66,11 @@ export default function DashboardPage() {
   const upcomingInterviewsCount = interviewApps.length;
   const acceptedCount = applications.filter((a) => a.status?.toUpperCase() === 'ACCEPTED').length;
 
-  // Latest 4 Applications for Table
   const recentApplications = applications.slice(0, 4);
 
-  // Pick First Upcoming Interview Detail if exists
   const upcomingInterviewApp = interviewApps[0];
   const interviewDetails = upcomingInterviewApp?.interviews?.[0];
 
-  // Status Styling Helper (Fixed with .toUpperCase())
   const getStatusBadge = (status: string) => {
     switch (status?.toUpperCase()) {
       case 'PENDING':
@@ -78,7 +102,7 @@ export default function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Good morning, Student
+            Welcome back, {studentName}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             Track your applications and find your next opportunity.
