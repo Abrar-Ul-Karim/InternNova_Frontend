@@ -135,7 +135,7 @@ export default function InternshipDetailsPage({ params }: { params: Promise<{ id
     return (
       <div className="text-center py-12 space-y-3">
         <p className="text-sm font-bold text-slate-600">Internship not found.</p>
-        <Link href="/dashboard/HR/internships" className="text-sm font-bold text-black hover:underline">
+        <Link href="/hr-internships" className="text-sm font-bold text-black hover:underline">
           Back to Internships
         </Link>
       </div>
@@ -157,7 +157,7 @@ export default function InternshipDetailsPage({ params }: { params: Promise<{ id
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-slate-100/80 shadow-2xs">
         <div className="flex items-center gap-3.5">
           <button
-            onClick={() => router.push("/dashboard/HR/internships")}
+            onClick={() => router.push("/hr-internships")}
             className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer border border-slate-200/60"
           >
             <ArrowLeft className="w-5 h-5" />
